@@ -20,6 +20,10 @@ spec:
   values:
     controllers:
       openclaw:
+        # Disabled: crashlooping on an invalid config after the 2026.11.12 state
+        # upgrade (agents.list -> agents.entries; needs `openclaw doctor --fix`).
+        # Scaled to 0 rather than removed so Flux doesn't prune the PVC.
+        replicas: 0
         annotations:
           reloader.stakater.com/auto: "true"
         strategy: Recreate
