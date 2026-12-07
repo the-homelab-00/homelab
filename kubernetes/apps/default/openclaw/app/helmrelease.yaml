@@ -62,7 +62,7 @@ spec:
           install-claude:
             image:
               repository: ghcr.io/openclaw/openclaw
-              tag: 2026.12.3@sha256:616206e47b0fece695b883035b9720ac990a33e17d8df9f9aa9d0fbeaf82b45c
+              tag: 2026.12.4@sha256:390647b005178da03112c382fcfc93a8fac82b3f08603ba13de32b717bdb4cf9
             command:
               - sh
               - -c
@@ -90,7 +90,7 @@ spec:
           app:
             image:
               repository: ghcr.io/openclaw/openclaw
-              tag: 2026.12.3@sha256:616206e47b0fece695b883035b9720ac990a33e17d8df9f9aa9d0fbeaf82b45c
+              tag: 2026.12.4@sha256:390647b005178da03112c382fcfc93a8fac82b3f08603ba13de32b717bdb4cf9
             command: ["node", "/app/dist/index.js", "gateway", "run"]
             env:
               HOME: /home/node
