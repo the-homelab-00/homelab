@@ -66,8 +66,9 @@ spec:
                 cpu: 18m
                 # Was 128Mi against a ~565Mi working set; under-requesting
                 # misleads the scheduler and makes this a first eviction
-                # candidate under node memory pressure.
-                memory: 640Mi
+                # candidate under node memory pressure. Plus up to 256Mi
+                # for usenet streams in the engine (USENET_MEMORY_LIMIT).
+                memory: 900Mi
               limits:
                 memory: "3Gi"
             securityContext:
