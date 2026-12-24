@@ -115,3 +115,11 @@ spec:
           aiostreams:
             app:
               - path: /home/node/.cache
+      tmp:
+        type: emptyDir
+        # SQLite's temporary files (a migration that rebuilds a table makes
+        # one), as the root filesystem is read-only.
+        advancedMounts:
+          aiostreams:
+            app:
+              - path: /tmp
