@@ -27,7 +27,7 @@ spec:
             image:
               # Fork with guest watch parties (ThePotato97/AIOStreams, feat/guest-watch-together)
               repository: ghcr.io/thepotato97/aiostreams
-              tag: guest-watch-together@sha256:26b1e7e31f613775b5f740c94efa225aea2e47973c5f1ce44d19c824706f1737
+              tag: guest-watch-together@sha256:a7b80eda8fc5adb56a405d01dbf063542579cb2aaad3c6c1f57ec3a76c58358f
             env:
               TEMPLATE_URLS: '["https://raw.githubusercontent.com/Tam-Taro/SEL-Filtering-and-Sorting/refs/heads/main/Tamtaro-All-Templates-for-AIOStreams.json", "https://raw.githubusercontent.com/Vidhin05/Releases-Regex/refs/heads/main/all-templates.json"]'
               TEMPLATE_REFRESH_INTERVAL: 3600
@@ -66,8 +66,9 @@ spec:
                 cpu: 18m
                 # Was 128Mi against a ~565Mi working set; under-requesting
                 # misleads the scheduler and makes this a first eviction
-                # candidate under node memory pressure.
-                memory: 640Mi
+                # candidate under node memory pressure. Plus up to 256Mi
+                # for usenet streams in the engine (USENET_MEMORY_LIMIT).
+                memory: 900Mi
               limits:
                 memory: "3Gi"
             securityContext:
