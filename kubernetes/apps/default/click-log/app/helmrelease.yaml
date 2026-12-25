@@ -62,7 +62,7 @@ spec:
           clickhouse:
             image:
               repository: clickhouse/clickhouse-server
-              tag: 26.12.6.9@sha256:f6cfd40b6becef3de88dd7e678409711d76f63baa4756b541e49ee50f64896c2
+              tag: 26.12.7.8@sha256:66f19bae0ad009625f8b474cf0946ab483b7b74303e4e7db310e1e477f12e050
             # straight to the server: the image's entrypoint writes user config into /etc
             command: ["/usr/bin/clickhouse", "server", "--config-file=/etc/clickhouse-server/config.xml"]
             probes:
