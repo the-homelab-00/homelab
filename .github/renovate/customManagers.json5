@@ -24,6 +24,13 @@
       "matchStrings": ["imageName: (?<depName>\\S+):(?<currentValue>.*\\-.*)"],
       "datasourceTemplate": "docker",
       "versioningTemplate": "redhat"
+    },
+    {
+      "customType": "regex",
+      "description": ["Process OCI dependencies"],
+      "fileMatch": ["(^|/)kubernetes/.+\\.ya?ml(?:\\.j2)?$"],
+      "matchStrings": ["oci://(?<depName>[^:\\s]+):(?<currentValue>[^\\s\"']+)"],
+      "datasourceTemplate": "docker"
     }
   ]
 }
