@@ -6,14 +6,9 @@ metadata:
   name: ultrafeeder
 spec:
   interval: 30m
-  chart:
-    spec:
-      chart: app-template
-      version: 3.7.3
-      sourceRef:
-        kind: HelmRepository
-        name: bjw-s
-        namespace: flux-system
+  chartRef:
+    kind: OCIRepository
+    name: ultrafeeder
   install:
     remediation:
       retries: 3
@@ -22,8 +17,6 @@ spec:
     remediation:
       strategy: rollback
       retries: 3
-    # - name: rook-ceph-cluster
-    #   namespace: rook-ceph
   values:
     controllers:
       ultrafeeder:
@@ -77,9 +70,6 @@ spec:
                 cpu: 50m
               limits:
                 memory: 1G
-    defaultPodOptions:
-      nodeSelector:
-        rtlsdr.feature.node.kubernetes.io/rtlsdrblog-v4: "true"
     service:
       app:
         controller: ultrafeeder
@@ -88,18 +78,16 @@ spec:
             port: *port
           beast-output:
             port: 30005
-    ingress:
+    route:
       app:
-        annotations:
-          external-dns.kubernetes.io/target: "internal.${SECRET_DOMAIN}"
-        className: internal
-        hosts:
-          - host: "ultrafeeder.${SECRET_DOMAIN}"
-            paths:
-              - path: /
-                service:
-                  identifier: app
-                  port: http
+        hostnames: ["ultrafeeder.${SECRET_DOMAIN}"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: http
     persistence:
       config:
         existingClaim: ultrafeeder-history
