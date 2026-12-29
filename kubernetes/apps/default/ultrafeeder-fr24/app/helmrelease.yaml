@@ -33,7 +33,6 @@ spec:
               capabilities: {drop: [ALL]}
             env:
               BEASTHOST: ultrafeeder.default.svc.cluster.local
-              VERBOSE_LOGGING: true
             envFrom:
               - secretRef:
                   name: fr24-secret
