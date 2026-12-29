@@ -35,7 +35,7 @@ spec:
               BEASTHOST: ultrafeeder.default.svc.cluster.local
             envFrom:
               - secretRef:
-                  name: flightradar24-secret
+                  name: fr24-secret
     service:
       app:
         controller: *app
