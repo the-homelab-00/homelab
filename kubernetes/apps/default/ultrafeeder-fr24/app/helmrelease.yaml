@@ -6,14 +6,9 @@ metadata:
   name: &app flightradar24
 spec:
   interval: 30m
-  chart:
-    spec:
-      chart: app-template
-      version: 3.7.3
-      sourceRef:
-        kind: HelmRepository
-        name: bjw-s
-        namespace: flux-system
+  chartRef:
+    kind: OCIRepository
+    name: flightradar24
   install:
     remediation:
       retries: 3
@@ -32,7 +27,7 @@ spec:
           app:
             image:
               repository: ghcr.io/sdr-enthusiasts/docker-flightradar24
-              tag: latest-build-765
+              tag: latest-build-878@sha256:876b92ef72061449d4935657f824a8964f15d0a78740233eefd010495ff24656
             securityContext:
               allowPrivilegeEscalation: false
               capabilities: {drop: [ALL]}
@@ -48,16 +43,13 @@ spec:
           http:
             enabled: true
             port: 8754
-    ingress:
+    route:
       app:
-        enabled: true
-        className: internal
-        annotations:
-          external-dns.kubernetes.io/target: internal.${SECRET_DOMAIN}
-        hosts:
-          - host: "fr24.${SECRET_DOMAIN}"
-            paths:
-              - path: /
-                service:
-                  identifier: app
-                  port: http
+        hostnames: ["fr24.${SECRET_DOMAIN}"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: http
