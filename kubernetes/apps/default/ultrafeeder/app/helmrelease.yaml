@@ -26,7 +26,7 @@ spec:
           app:
             image:
               repository: ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder
-              tag: latest-build-635
+              tag: latest-build-1009@sha256:6a00e41d1970e565c763647c105d47244277ea064e064b54cf49d6e3396b1203
             env:
               TZ: Europe/London
               READSB_RTLSDR_DEVICE: 1090

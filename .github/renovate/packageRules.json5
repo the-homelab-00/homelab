@@ -24,6 +24,13 @@
       "matchDatasources": ["docker"],
       "matchPackagePatterns": ["minio"],
       "versioning": "regex:^RELEASE\\.(?<major>\\d+)-(?<minor>\\d+)-(?<patch>\\d+)T.*Z$"
+    },
+    {
+      // Every build is a patch bump; there is no semver tag to follow.
+      "description": ["Custom versioning for ultrafeeder"],
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder"],
+      "versioning": "regex:^latest-build-(?<patch>\\d+)$"
     }
   ]
 }
