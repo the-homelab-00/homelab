@@ -59,7 +59,7 @@ Understanding this chain is the key to the repo — an app is deployed only if e
 4. `kubernetes/apps/<namespace>/<app>/ks.yaml` — Flux Kustomization: `path: ./kubernetes/apps/<ns>/<app>/app`, `dependsOn`, `postBuild.substitute` vars.
 5. `kubernetes/apps/<namespace>/<app>/app/` — `kustomization.yaml` + `helmrelease.yaml` + `ocirepository.yaml` + `externalsecret.yaml` + `pvc.yaml` + optional `resources/`.
 
-**Many app directories in this repo are not wired into step 3** (in `default/`: bifrost, frigate, mcdashboard, minio, octopus-minmax, prowlarr, slskd, sparkle, stremthru, ultrafeeder-adsbexchange, ultrafeeder-fr24, zurg; elsewhere: spegel, snapshot-controller, node-feature-discovery, intel-device-plugin, kubelet-csr-approver, multus, blocky, external-dns, capacitor, webhooks, cloudnative-pg, grafana, kube-prometheus-stack, prometheus-operator-crds). Before assuming an app is live, check its namespace `kustomization.yaml`, and when re-enabling one also re-enable everything its `dependsOn` names.
+**Many app directories in this repo are not wired into step 3** (in `default/`: bifrost, frigate, mcdashboard, minio, octopus-minmax, prowlarr, slskd, sparkle, stremthru, zurg; elsewhere: spegel, snapshot-controller, node-feature-discovery, intel-device-plugin, kubelet-csr-approver, multus, blocky, external-dns, capacitor, webhooks, cloudnative-pg, grafana, kube-prometheus-stack, prometheus-operator-crds). Before assuming an app is live, check its namespace `kustomization.yaml`, and when re-enabling one also re-enable everything its `dependsOn` names.
 
 ## Conventions when adding/changing an app
 
@@ -91,6 +91,6 @@ Plaintext credentials live untracked in the working directory and are gitignored
 
 - Networks: nodes `10.0.0.0/24`, pods `10.69.0.0/16`, services `10.96.0.0/16`. Cilium in kube-proxy-free mode with BGP (`10.0.0.1`, ASN 64513/64514) and L2 announcements; gateway LB IPs `10.0.0.61` internal, `10.0.0.62` k8s-gateway DNS, `10.0.0.63` external.
 - Public entry is Cloudflare Tunnel + `cloudflare-dns`. Internal names: `unifi-dns` (external-dns + UniFi webhook) writes HTTPRoute/Service hostnames to the router at `10.0.0.1`; it runs `policy: sync`, so unwiring an app deletes its record. `k8s-gateway` also answers for the domain on `10.0.0.62`. `blocky` is present but unwired.
-- `ultrafeeder` (ADS-B) needs the RTL-SDR dongle with serial `1090` plugged into `home-lab-1`.
+- `ultrafeeder` (ADS-B) needs the RTL-SDR dongle with serial `1090` plugged into `home-lab-1`. It feeds ADS-B Exchange itself via `ULTRAFEEDER_CONFIG`; `ultrafeeder-fr24` feeds Flightradar24.
 - `multus` provides a macvlan `iot` network on VLAN 2; pods that need it (e.g. home-assistant, zigbee2mqtt) request it via the `k8s.v1.cni.cncf.io/networks` pod annotation with a static IP.
 - Domain is `${SECRET_DOMAIN}` (sops-encrypted). `origin` is `the-homelab-00/homelab`; `upstream` is `onedr0p/cluster-template`, so `git log upstream/main` is useful for seeing what template changes have not been merged.

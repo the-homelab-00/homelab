@@ -27,9 +27,9 @@
     },
     {
       // Every build is a patch bump; there is no semver tag to follow.
-      "description": ["Custom versioning for ultrafeeder"],
+      "description": ["Custom versioning for ultrafeeder and its feeders"],
       "matchDatasources": ["docker"],
-      "matchPackageNames": ["ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder"],
+      "matchPackageNames": ["ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder", "ghcr.io/sdr-enthusiasts/docker-flightradar24"],
       "versioning": "regex:^latest-build-(?<patch>\\d+)$"
     }
   ]

@@ -46,6 +46,9 @@ spec:
               TAR1090_RANGERINGSDISTANCES: 50,100,150,200
               TAR1090_USEROUTEAPI: ON
               LOGLEVEL: warning
+              MLAT_USER: PAdsb
+              ULTRAFEEDER_CONFIG: >-
+                adsb,feed1.adsbexchange.com,30004,beast_reduce_plus_out;mlat,feed.adsbexchange.com,31090
               GPSD_DEBUG: false
             envFrom:
               - secretRef:

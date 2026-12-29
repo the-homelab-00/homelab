@@ -16,3 +16,4 @@ resources:
   - ./openclaw/ks.yaml
   - ./click-log/ks.yaml
   - ./ultrafeeder/ks.yaml
+  - ./ultrafeeder-fr24/ks.yaml
