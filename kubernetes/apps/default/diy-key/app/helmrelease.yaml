@@ -54,7 +54,7 @@ spec:
           postgres:
             image:
               repository: pgvector/pgvector
-              tag: 0.8.0-pg17
+              tag: 0.8.7-pg17
             command: ["bash", "/scripts/pg-entrypoint.sh"]
             env:
               DIYKEY_CONSOLE_HOST: *console
