@@ -53,6 +53,8 @@ spec:
             envFrom:
               - secretRef:
                   name: ultrafeeder-secret
+              - secretRef:
+                  name: ultrafeeder-heywhatsthat
             probes:
               liveness: &probes
                 enabled: true
