@@ -31,8 +31,8 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/the-homelab-00/diy-key
-              tag: 9ffc056
+              repository: ghcr.io/thepotato97/diy-key
+              tag: 2c39f40
             env:
               DIYKEY_IFACE: net1
               DIYKEY_MAC: "fc:ec:da:3c:36:e5"
