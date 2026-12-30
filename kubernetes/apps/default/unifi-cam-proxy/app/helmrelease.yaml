@@ -29,7 +29,7 @@ spec:
             # Web UI: http://10.0.0.71:8000. It has no login, so don't add a route for it.
             image:
               repository: ghcr.io/thepotato97/unifi-cam-proxy
-              tag: 22aebd6@sha256:798daa1157ef355ce0c7ccae0b86a57d7319f15ef20d7b488e4734a12c2d474a
+              tag: 50626cd@sha256:9e4855573b4aa6ac43bc58197625dd60fae29ca225f39b2c5a8ef5e28c61c2f1
             env:
               TZ: Europe/London
               NVIDIA_DRIVER_CAPABILITIES: compute,video,utility
@@ -38,7 +38,7 @@ spec:
                 cpu: 100m
                 memory: 1Gi
               limits:
-                memory: 4Gi
+                memory: 8Gi
                 nvidia.com/gpu: 1
     persistence:
       data:
