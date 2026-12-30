@@ -32,7 +32,7 @@ spec:
           app:
             image:
               repository: ghcr.io/thepotato97/diy-key
-              tag: 3b240ad@sha256:36d1c87dee3c18a1501a2988b4ce1cd0c6cacde49dbca1dd08a59c113a819696
+              tag: 3d6aa1b@sha256:92bbe7c7747ffbd89ad26be116a2c3dcf9c6d34e1f182cd47af3b88b64b820d4
             env:
               DIYKEY_IFACE: net1
               DIYKEY_MAC: "fc:ec:da:3c:36:e5"
@@ -40,6 +40,7 @@ spec:
               DIYKEY_CONSOLE_HOST: &console 10.0.0.1
               DIYKEY_MODELD_MODE: local
               DIYKEY_RAM_MODEL: /opt/diy-key/diykey/models/yolov9-s-320.onnx
+              DIYKEY_RAM_PLUS_MODEL: /opt/diy-key/diykey/models/ram_plus/ram_plus.onnx
               DIYKEY_CLIP_MODEL: /opt/diy-key/diykey/models/clip
               DIYKEY_REID_MODEL: /opt/diy-key/diykey/models/reid/osnet_ain_x1_0_msmt17.onnx
               DIYKEY_FACE_ENHANCE: "0"
@@ -50,7 +51,7 @@ spec:
                 cpu: 100m
                 memory: 3Gi
               limits:
-                memory: 6Gi
+                memory: 8Gi
           postgres:
             image:
               repository: pgvector/pgvector
