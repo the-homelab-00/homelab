@@ -13,6 +13,7 @@ spec:
         {
           "type": "ipvlan",
           "master": "bond0.2",
+          "capabilities": { "ips": true },
           "ipam": {
             "type": "static",
             "routes": [
