@@ -1,0 +1,94 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: diy-key
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: diy-key
+  values:
+    defaultPodOptions:
+      imagePullSecrets:
+        - name: diy-key-ghcr
+      # The pause process reaps children; the images expect Docker's --init.
+      shareProcessNamespace: true
+      annotations:
+        # Protect pins this MAC (and DIYKEY_DEVICE_ID) at adoption: don't change them afterwards.
+        k8s.v1.cni.cncf.io/networks: |-
+          [{
+            "name": "multus-lan",
+            "namespace": "network",
+            "interface": "net1",
+            "ips": ["10.0.0.70/24"],
+            "mac": "fc:ec:da:3c:36:e5"
+          }]
+    controllers:
+      diy-key:
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: ghcr.io/the-homelab-00/diy-key
+              tag: 9ffc056
+            env:
+              DIYKEY_IFACE: net1
+              DIYKEY_MAC: "fc:ec:da:3c:36:e5"
+              DIYKEY_DEVICE_ID: 1091b9d4-6c54-449d-bb25-8ff2a972fd0b
+              DIYKEY_CONSOLE_HOST: &console 10.0.0.1
+              DIYKEY_MODELD_MODE: local
+              DIYKEY_RAM_MODEL: /opt/diy-key/diykey/models/yolov9-s-320.onnx
+              DIYKEY_CLIP_MODEL: /opt/diy-key/diykey/models/clip
+              DIYKEY_REID_MODEL: /opt/diy-key/diykey/models/reid/osnet_ain_x1_0_msmt17.onnx
+              DIYKEY_FACE_ENHANCE: "0"
+              DIYKEY_VLM: "off"
+              DIYKEY_FW_DOWNLOAD: "0"
+            resources:
+              requests:
+                cpu: 100m
+                memory: 3Gi
+              limits:
+                memory: 6Gi
+          postgres:
+            image:
+              repository: pgvector/pgvector
+              tag: 0.8.0-pg17
+            command: ["bash", "/scripts/pg-entrypoint.sh"]
+            env:
+              DIYKEY_CONSOLE_HOST: *console
+              # Only silences the image's password check: pg-entrypoint.sh supplies the real
+              # pg_hba.conf, which admits nobody over TCP but the console.
+              POSTGRES_HOST_AUTH_METHOD: trust
+            resources:
+              requests:
+                cpu: 10m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+    persistence:
+      data:
+        existingClaim: diy-key
+        advancedMounts:
+          diy-key:
+            app:
+              - path: /state
+                subPath: state
+            postgres:
+              - path: /var/lib/postgresql/data
+                subPath: pgdata
+      pgsock:
+        type: emptyDir
+        globalMounts:
+          - path: /var/run/postgresql
+      postgres-config:
+        type: configMap
+        name: diy-key-postgres
+        advancedMounts:
+          diy-key:
+            postgres:
+              - path: /scripts/pg-entrypoint.sh
+                subPath: pg-entrypoint.sh
+              - path: /docker-entrypoint-initdb.d/10-unifi-protect.sql
+                subPath: init.sql

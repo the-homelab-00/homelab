@@ -1,0 +1,22 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/k8s.cni.cncf.io/networkattachmentdefinition_v1.json
+apiVersion: k8s.cni.cncf.io/v1
+kind: NetworkAttachmentDefinition
+metadata:
+  name: multus-lan
+spec:
+  # macvlan, not ipvlan: pods on this network need a MAC of their own.
+  config: |-
+    {
+      "cniVersion": "1.0.0",
+      "name": "multus-lan",
+      "plugins": [
+        {
+          "type": "macvlan",
+          "master": "bond0",
+          "mode": "bridge",
+          "capabilities": { "ips": true, "mac": true },
+          "ipam": { "type": "static" }
+        }
+      ]
+    }
