@@ -16,5 +16,6 @@ resources:
   - ./openclaw/ks.yaml
   - ./click-log/ks.yaml
   - ./diy-key/ks.yaml
+  - ./unifi-cam-proxy/ks.yaml
   - ./ultrafeeder/ks.yaml
   - ./ultrafeeder-fr24/ks.yaml

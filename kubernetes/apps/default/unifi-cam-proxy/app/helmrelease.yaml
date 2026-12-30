@@ -1,0 +1,56 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: unifi-cam-proxy
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: unifi-cam-proxy
+  values:
+    defaultPodOptions:
+      runtimeClassName: nvidia
+      annotations:
+        k8s.v1.cni.cncf.io/networks: |-
+          [{
+            "name": "unifi-cam-proxy",
+            "namespace": "default",
+            "interface": "net1",
+            "ips": ["10.0.0.71/24"],
+            "mac": "02:0a:00:00:00:71"
+          }]
+    controllers:
+      unifi-cam-proxy:
+        strategy: Recreate
+        containers:
+          app:
+            # Web UI: http://10.0.0.71:8000. It has no login, so don't add a route for it.
+            image:
+              repository: ghcr.io/thepotato97/unifi-cam-proxy
+              tag: 22aebd6@sha256:798daa1157ef355ce0c7ccae0b86a57d7319f15ef20d7b488e4734a12c2d474a
+            env:
+              TZ: Europe/London
+              NVIDIA_DRIVER_CAPABILITIES: compute,video,utility
+            resources:
+              requests:
+                cpu: 100m
+                memory: 1Gi
+              limits:
+                memory: 4Gi
+                nvidia.com/gpu: 1
+    persistence:
+      data:
+        existingClaim: unifi-cam-proxy
+        globalMounts:
+          - path: /data
+            subPath: data
+          - path: /config
+            subPath: frigate
+      shm:
+        type: emptyDir
+        medium: Memory
+        sizeLimit: 256Mi
+        globalMounts:
+          - path: /dev/shm
