@@ -1,0 +1,29 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/k8s.cni.cncf.io/networkattachmentdefinition_v1.json
+apiVersion: k8s.cni.cncf.io/v1
+kind: NetworkAttachmentDefinition
+metadata:
+  name: unifi-cam-proxy
+spec:
+  # Like multus-lan, plus two routes. Until a camera is adopted, the Bridge tells Protect the
+  # source address of its route to 8.8.8.8, which must be the LAN one; ONVIF discovery is multicast.
+  config: |-
+    {
+      "cniVersion": "1.0.0",
+      "name": "unifi-cam-proxy",
+      "plugins": [
+        {
+          "type": "macvlan",
+          "master": "bond0",
+          "mode": "bridge",
+          "capabilities": { "ips": true, "mac": true },
+          "ipam": {
+            "type": "static",
+            "routes": [
+              { "dst": "8.8.8.8/32", "gw": "10.0.0.1" },
+              { "dst": "224.0.0.0/4" }
+            ]
+          }
+        }
+      ]
+    }
