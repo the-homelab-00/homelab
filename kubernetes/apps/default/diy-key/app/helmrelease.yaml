@@ -28,11 +28,32 @@ spec:
     controllers:
       diy-key:
         strategy: Recreate
+        initContainers:
+          # Keeps the big models on the SSD: images live on the slow system disk.
+          models:
+            image:
+              repository: ghcr.io/oras-project/oras
+              tag: v1.5.0@sha256:c5ae490bc6a3a095a6400107134433414bce6bf7f95610eaff1b82d8c935d4d4
+            command:
+              - sh
+              - -c
+              - |
+                set -eu
+                [ "$(cat /models/.version 2>/dev/null)" = "$MODELS" ] && exit 0
+                rm -f /models/.version
+                oras pull --no-tty --registry-config /auth/.dockerconfigjson -o /models "$MODELS"
+                echo "$MODELS" > /models/.version
+            env:
+              MODELS: ghcr.io/thepotato97/diy-key-models:912949b@sha256:20bc434d0773cbb6576d13e611a4c2ce30bf3a77f3e1a3c51e89115d4f46abc5
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
         containers:
           app:
             image:
               repository: ghcr.io/thepotato97/diy-key
-              tag: a920304@sha256:a0a3a2373e5c422cd680f7c3848d70700017b34229f785ee6dca3043ee69e578
+              tag: 7984e22@sha256:ddb43321c935c20244fee626fe766780f88760e53d69d9a282f7df047670b44d
             env:
               DIYKEY_IFACE: net1
               DIYKEY_MAC: "fc:ec:da:3c:36:e5"
@@ -40,9 +61,9 @@ spec:
               DIYKEY_CONSOLE_HOST: &console 10.0.0.1
               DIYKEY_MODELD_MODE: local
               DIYKEY_RAM_MODEL: /opt/diy-key/diykey/models/yolov9-s-320.onnx
-              DIYKEY_RAM_PLUS_MODEL: /opt/diy-key/diykey/models/ram_plus/ram_plus.onnx
-              DIYKEY_CLIP_MODEL: /opt/diy-key/diykey/models/clip
-              DIYKEY_REID_MODEL: /opt/diy-key/diykey/models/reid/osnet_ain_x1_0_msmt17.onnx
+              DIYKEY_RAM_PLUS_MODEL: /models/ram_plus/ram_plus.onnx
+              DIYKEY_CLIP_MODEL: /models/clip
+              DIYKEY_REID_MODEL: /models/reid/solider_swin_base_msmt17.onnx
               DIYKEY_FACE_ENHANCE: "0"
               DIYKEY_VLM: "off"
               DIYKEY_FW_DOWNLOAD: "0"
@@ -73,12 +94,25 @@ spec:
         existingClaim: diy-key
         advancedMounts:
           diy-key:
+            models:
+              - path: /models
+                subPath: models
             app:
               - path: /state
                 subPath: state
+              - path: /models
+                subPath: models
+                readOnly: true
             postgres:
               - path: /var/lib/postgresql/data
                 subPath: pgdata
+      models-auth:
+        type: secret
+        name: diy-key-ghcr
+        advancedMounts:
+          diy-key:
+            models:
+              - path: /auth
       pgsock:
         type: emptyDir
         globalMounts:
