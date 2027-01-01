@@ -44,7 +44,7 @@ spec:
                 oras pull --no-tty --registry-config /auth/.dockerconfigjson -o /models "$MODELS"
                 echo "$MODELS" > /models/.version
             env:
-              MODELS: ghcr.io/thepotato97/diy-key-models:912949b@sha256:20bc434d0773cbb6576d13e611a4c2ce30bf3a77f3e1a3c51e89115d4f46abc5
+              MODELS: ghcr.io/thepotato97/diy-key-models:adc77ac@sha256:a0946108445907857f577059cbfdaa67a34273dad31f90ae24d9eacc1cca97c5
             resources:
               requests:
                 cpu: 10m
