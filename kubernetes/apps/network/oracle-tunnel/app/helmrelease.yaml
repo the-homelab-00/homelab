@@ -22,12 +22,21 @@ spec:
             image:
               repository: docker.io/procustodibus/wireguard
               tag: v1.0.20260223-i261128@sha256:b81259aa3a6e308c11f9285b6b4dadded0c7ab5082e489861f5b08625c37e3c7
+            env:
+              # The server's address, as oracle.<domain> is envoy-oracle's own in here.
+              ORACLE_ENDPOINT: 130.162.188.30:51820
+              ORACLE_PUBLIC_KEY: REPLACE_ME
             command:
               - sh
-              - -c
+              - -ec
               - |
                 ip link del wg0 2>/dev/null || true
-                exec wg-quick up /etc/wireguard/wg0.conf
+                ip link add wg0 type wireguard
+                wg set wg0 private-key /etc/wireguard/home.key \
+                  peer "$ORACLE_PUBLIC_KEY" endpoint "$ORACLE_ENDPOINT" \
+                  allowed-ips 10.77.0.1/32 persistent-keepalive 25
+                ip address add 10.77.0.2/24 dev wg0
+                ip link set wg0 mtu 1380 up
             securityContext:
               runAsNonRoot: false
               runAsUser: 0
@@ -115,5 +124,5 @@ spec:
         advancedMounts:
           oracle-tunnel:
             wireguard:
-              - path: /etc/wireguard/wg0.conf
-                subPath: wg0.conf
+              - path: /etc/wireguard/home.key
+                subPath: home.key

@@ -6,8 +6,6 @@ metadata:
 spec:
   dependsOn:
     - name: cloudflare-dns
-    - name: onepassword
-      namespace: external-secrets
   interval: 1h
   path: ./kubernetes/apps/network/oracle-tunnel/app
   postBuild:
