@@ -49,6 +49,31 @@ spec:
               requests:
                 cpu: 10m
                 memory: 64Mi
+          vlm-model:
+            image: &llama
+              repository: ghcr.io/ggml-org/llama.cpp
+              tag: server-b13880@sha256:32ba20005892c83df1b9f609a27b5ccf58aa45e2f7539694a95c7dc971548461
+            command:
+              - bash
+              - -c
+              - |
+                set -euo pipefail
+                mkdir -p /models/vlm && cd /models/vlm
+                [ "$(cat .version 2>/dev/null)" = "$REPO" ] && exit 0
+                rm -f .version
+                curl -fsSL --retry 5 -o model.gguf "$REPO/Qwen3.5-2B-Q8_0.gguf"
+                curl -fsSL --retry 5 -o mmproj.gguf "$REPO/mmproj-F16.gguf"
+                sha256sum -c - <<EOF
+                1b04acba824817554f4ce23639bc8495ff70453b8fcb047900c731521021f2c1  model.gguf
+                7035e9cb8d7c6a9681d07eef9a364783e86ea4cd73faab2eabb4f43a101830c7  mmproj.gguf
+                EOF
+                echo "$REPO" > .version
+            env:
+              REPO: https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
         containers:
           app:
             image:
@@ -65,7 +90,9 @@ spec:
               DIYKEY_CLIP_MODEL: /models/clip
               DIYKEY_REID_MODEL: /models/reid/solider_swin_base_msmt17.onnx
               DIYKEY_FACE_ENHANCE: "0"
-              DIYKEY_VLM: "off"
+              DIYKEY_VLM: openai
+              DIYKEY_VLM_URL: http://127.0.0.1:8111/v1/chat/completions
+              DIYKEY_VLM_MODEL: qwen3.5-2b
               DIYKEY_FW_DOWNLOAD: "0"
             resources:
               requests:
@@ -73,6 +100,27 @@ spec:
                 memory: 3Gi
               limits:
                 memory: 10Gi
+          # Writes the AI summaries. Loopback only: the pod is also on the LAN.
+          vlm:
+            image: *llama
+            args:
+              - --model=/models/vlm/model.gguf
+              - --mmproj=/models/vlm/mmproj.gguf
+              - --host=127.0.0.1
+              - --port=8111
+              - --threads=6
+              - --ctx-size=4096
+              - --parallel=1
+              - --jinja
+              - --reasoning-budget=0
+              - --chat-template-kwargs={"enable_thinking":false}
+              - --repeat-penalty=1.1
+            resources:
+              requests:
+                cpu: 10m
+                memory: 3Gi
+              limits:
+                memory: 5Gi
           postgres:
             image:
               repository: pgvector/pgvector
@@ -97,6 +145,13 @@ spec:
             models:
               - path: /models
                 subPath: models
+            vlm-model:
+              - path: /models
+                subPath: models
+            vlm:
+              - path: /models
+                subPath: models
+                readOnly: true
             app:
               - path: /state
                 subPath: state
