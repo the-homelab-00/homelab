@@ -55,7 +55,7 @@ spec:
           app:
             image:
               repository: docker.io/library/haproxy
-              tag: 3.4.11-alpine@sha256:3b41d541392187c5cacf411a92e79e91201c250c1b89a501459a13ea0c042f25
+              tag: 3.5.2-alpine@sha256:18fa3042158162bc4864a6bd2a2f21e39eb3f3bf612ecc0733c9727c05aff3ca
             probes:
               liveness: &probes
                 enabled: true
