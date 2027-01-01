@@ -50,6 +50,8 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: envoy-external
+  labels:
+    public-dns: "true"
   annotations:
     external-dns.kubernetes.io/target: external.${SECRET_DOMAIN}
 spec:
@@ -75,6 +77,51 @@ spec:
         certificateRefs:
           - kind: Secret
             name: ${SECRET_DOMAIN/./-}-production-tls
+---
+# Public like envoy-external, but by way of the Oracle Cloud server
+# (oracle-tunnel), for what can't go through Cloudflare, such as video.
+# A route on it also needs the annotation
+# external-dns.kubernetes.io/cloudflare-proxied: "false".
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: envoy-oracle
+  labels:
+    public-dns: "true"
+  annotations:
+    external-dns.kubernetes.io/target: oracle.${SECRET_DOMAIN}
+spec:
+  gatewayClassName: envoy
+  infrastructure:
+    annotations:
+      external-dns.kubernetes.io/hostname: oracle.${SECRET_DOMAIN}
+      lbipam.cilium.io/ips: "10.0.0.69"
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same
+    - name: https
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs: &certificate
+          - kind: Secret
+            name: ${SECRET_DOMAIN/./-}-production-tls
+    # What comes down the tunnel, which starts with the visitor's address.
+    - name: tunnel
+      protocol: HTTPS
+      port: 8443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs: *certificate
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
@@ -153,6 +200,29 @@ spec:
       - h2
       - http/1.1
 ---
+# In place of the policy above for the tunnel: no HTTP/3, as the tunnel
+# only carries TCP.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: envoy-oracle-tunnel
+spec:
+  proxyProtocol:
+    optional: false
+  http2:
+    onInvalidMessage: TerminateStream
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: envoy-oracle
+      sectionName: tunnel
+  tcpKeepalive: {}
+  tls:
+    minVersion: "1.2"
+    alpnProtocols:
+      - h2
+      - http/1.1
+---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -162,6 +232,9 @@ metadata:
 spec:
   parentRefs:
     - name: envoy-external
+      namespace: network
+      sectionName: http
+    - name: envoy-oracle
       namespace: network
       sectionName: http
     - name: envoy-internal
