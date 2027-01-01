@@ -27,7 +27,7 @@ spec:
             image:
               # Fork with guest watch parties (ThePotato97/AIOStreams, feat/guest-watch-together)
               repository: ghcr.io/thepotato97/aiostreams
-              tag: ccr-16a9837f-da1u3n@sha256:0007aeb67e703b44bfc1d7f9fb88632795c2042995aea096ba127f8b879424e9
+              tag: ccr-16a9837f-da1u3n@sha256:ebbc3a07e117c4157b0c3eb63cad075259fc5fb0af90f0c28f2b2eb4e7a03a6d
             env:
               TEMPLATE_URLS: '["https://raw.githubusercontent.com/Tam-Taro/SEL-Filtering-and-Sorting/refs/heads/main/Tamtaro-All-Templates-for-AIOStreams.json", "https://raw.githubusercontent.com/Vidhin05/Releases-Regex/refs/heads/main/all-templates.json"]'
               TEMPLATE_REFRESH_INTERVAL: 3600
