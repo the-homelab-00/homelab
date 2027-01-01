@@ -25,7 +25,7 @@ spec:
             env:
               # The server's address, as oracle.<domain> is envoy-oracle's own in here.
               ORACLE_ENDPOINT: 130.162.188.30:51820
-              ORACLE_PUBLIC_KEY: REPLACE_ME
+              ORACLE_PUBLIC_KEY: 0LkKxcFj7mZTpHzxkL99o68lgl1fp3roh3+oiWY0l04=
             command:
               - sh
               - -ec
