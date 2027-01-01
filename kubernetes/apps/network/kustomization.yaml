@@ -13,5 +13,5 @@ resources:
   - ./envoy-gateway/ks.yaml
   - ./k8s-gateway/ks.yaml
   - ./multus/ks.yaml
-  - ./pangolin/ks.yaml
+  - ./oracle-tunnel/ks.yaml
   - ./unifi-dns/ks.yaml

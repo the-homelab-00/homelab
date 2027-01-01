@@ -1,0 +1,119 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: oracle-tunnel
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: oracle-tunnel
+  interval: 1h
+  values:
+    controllers:
+      oracle-tunnel:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        # One tunnel address, so never two pods at once.
+        strategy: Recreate
+        initContainers:
+          # Brings the tunnel up in the pod's network and exits, so that only
+          # this container can change the network.
+          wireguard:
+            image:
+              repository: docker.io/procustodibus/wireguard
+              tag: v1.0.20260223-i261128@sha256:b81259aa3a6e308c11f9285b6b4dadded0c7ab5082e489861f5b08625c37e3c7
+            command:
+              - sh
+              - -c
+              - |
+                ip link del wg0 2>/dev/null || true
+                exec wg-quick up /etc/wireguard/wg0.conf
+            securityContext:
+              runAsNonRoot: false
+              runAsUser: 0
+              runAsGroup: 0
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"], add: ["NET_ADMIN"] }
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 64Mi
+        containers:
+          # Passes what comes down the tunnel to envoy-oracle as it is, still
+          # encrypted, with the visitor's address in front (PROXY protocol).
+          app:
+            image:
+              repository: docker.io/library/haproxy
+              tag: 3.4.11-alpine@sha256:3b41d541392187c5cacf411a92e79e91201c250c1b89a501459a13ea0c042f25
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: &port 8443
+                  periodSeconds: 10
+                  timeoutSeconds: 1
+                  failureThreshold: 3
+              readiness: *probes
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 99
+        runAsGroup: 99
+    service:
+      app:
+        ports:
+          https:
+            port: *port
+    configMaps:
+      config:
+        data:
+          haproxy.cfg: |-
+            global
+              log stdout format raw local0 notice
+              maxconn 2000
+            defaults
+              log global
+              mode tcp
+              timeout connect 5s
+              # A paused video sends nothing.
+              timeout client 1h
+              timeout server 1h
+              timeout client-fin 30s
+              timeout server-fin 30s
+            resolvers cluster
+              parse-resolv-conf
+            listen tunnel
+              bind :8443
+              server envoy envoy-oracle.network.svc.cluster.local:8443 resolvers cluster resolve-prefer ipv4 init-addr last,libc,none
+    persistence:
+      config:
+        type: configMap
+        identifier: config
+        advancedMounts:
+          oracle-tunnel:
+            app:
+              - path: /usr/local/etc/haproxy/haproxy.cfg
+                subPath: haproxy.cfg
+      wireguard:
+        type: secret
+        name: oracle-tunnel-secret
+        defaultMode: 0400
+        advancedMounts:
+          oracle-tunnel:
+            wireguard:
+              - path: /etc/wireguard/wg0.conf
+                subPath: wg0.conf
