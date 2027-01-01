@@ -92,9 +92,12 @@ spec:
             port: *port
     route:
       app:
+        # Not through Cloudflare, whose terms don't allow video.
+        annotations:
+          external-dns.kubernetes.io/cloudflare-proxied: "false"
         hostnames: ["aiostreams.${SECRET_DOMAIN}"]
         parentRefs:
-          - name: envoy-external
+          - name: envoy-oracle
             namespace: network
         rules:
           - backendRefs:
