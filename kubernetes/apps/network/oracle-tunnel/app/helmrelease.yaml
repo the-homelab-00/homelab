@@ -90,7 +90,7 @@ spec:
     configMaps:
       config:
         data:
-          haproxy.cfg: |-
+          haproxy.cfg: |
             global
               log stdout format raw local0 notice
               maxconn 2000
