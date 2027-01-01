@@ -89,6 +89,9 @@ spec:
             port: *port
     configMaps:
       config:
+        # Not redundant: the chart trims the newline off the last value, and
+        # haproxy won't start without it. This key sorts after data.
+        enabled: true
         data:
           haproxy.cfg: |
             global
