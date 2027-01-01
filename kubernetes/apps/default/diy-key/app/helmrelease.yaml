@@ -104,17 +104,27 @@ spec:
           vlm:
             image: *llama
             args:
-              - --model=/models/vlm/model.gguf
-              - --mmproj=/models/vlm/mmproj.gguf
-              - --host=127.0.0.1
-              - --port=8111
-              - --threads=6
-              - --ctx-size=4096
-              - --parallel=1
+              - --model
+              - /models/vlm/model.gguf
+              - --mmproj
+              - /models/vlm/mmproj.gguf
+              - --host
+              - "127.0.0.1"
+              - --port
+              - "8111"
+              - --threads
+              - "6"
+              - --ctx-size
+              - "4096"
+              - --parallel
+              - "1"
               - --jinja
-              - --reasoning-budget=0
-              - --chat-template-kwargs={"enable_thinking":false}
-              - --repeat-penalty=1.1
+              - --reasoning-budget
+              - "0"
+              - --chat-template-kwargs
+              - '{"enable_thinking":false}'
+              - --repeat-penalty
+              - "1.1"
             resources:
               requests:
                 cpu: 10m
